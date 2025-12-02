@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -220,8 +221,13 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         .features-section {
@@ -256,17 +262,19 @@
             .main-container {
                 margin: 1rem;
             }
-            
-            .upload-section, .results-section {
+
+            .upload-section,
+            .results-section {
                 padding: 2rem 1.5rem;
             }
-            
+
             .header h1 {
                 font-size: 2rem;
             }
         }
     </style>
 </head>
+
 <body>
     <div class="container-fluid">
         <div class="main-container">
@@ -332,7 +340,8 @@
 
                     <div class="gradcam-section" id="gradcamSection" style="display: none;">
                         <h5><i class="fas fa-eye"></i> Explainable AI Visualization</h5>
-                        <p class="text-muted">This heatmap shows which parts of the image influenced the AI's decision</p>
+                        <p class="text-muted">This heatmap shows which parts of the image influenced the AI's decision
+                        </p>
                         <img id="gradcamImage" class="gradcam-image" alt="Grad-CAM Visualization">
                     </div>
                 </div>
@@ -349,7 +358,7 @@
                         </div>
                         <div class="feature-item">
                             <i class="fas fa-chart-line feature-icon"></i>
-                            <span>80.94% Validation Accuracy</span>
+                            <span>92.68% Validation Accuracy</span>
                         </div>
                         <div class="feature-item">
                             <i class="fas fa-search feature-icon"></i>
@@ -407,35 +416,35 @@
 
         function attachEventHandlers() {
             if (handlersAttached) return;
-            
+
             console.log('Attaching event handlers...');
-            
+
             // Upload area click (only for drag/drop area, not button)
-            uploadArea.addEventListener('click', function(e) {
+            uploadArea.addEventListener('click', function (e) {
                 // Only trigger if not clicking on the button
                 if (e.target.closest('#chooseImageBtn')) return;
-                
+
                 console.log('Upload area clicked');
                 fileInput.click();
             });
-            
+
             // Button click (separate from upload area)
-            chooseImageBtn.addEventListener('click', function(e) {
+            chooseImageBtn.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
                 console.log('Choose Image button clicked');
                 fileInput.click();
             });
-            
+
             // File input change
-            fileInput.addEventListener('change', function(e) {
+            fileInput.addEventListener('change', function (e) {
                 console.log('File input changed');
                 if (e.target.files.length > 0) {
                     console.log('File selected:', e.target.files[0].name);
                     handleFile(e.target.files[0]);
                 }
             });
-            
+
             handlersAttached = true;
             console.log('Event handlers attached successfully');
         }
@@ -476,7 +485,7 @@
         function uploadFile(file) {
             // Set upload flag
             isUploading = true;
-            
+
             const formData = new FormData();
             formData.append('file', file);
 
@@ -489,22 +498,22 @@
                 method: 'POST',
                 body: formData
             })
-            .then(response => response.json())
-            .then(data => {
-                loadingSection.style.display = 'none';
-                isUploading = false; // Reset upload flag
-                
-                if (data.success) {
-                    displayResults(data);
-                } else {
-                    showError(data.error || 'An error occurred during processing');
-                }
-            })
-            .catch(error => {
-                loadingSection.style.display = 'none';
-                isUploading = false; // Reset upload flag
-                showError('Network error: ' + error.message);
-            });
+                .then(response => response.json())
+                .then(data => {
+                    loadingSection.style.display = 'none';
+                    isUploading = false; // Reset upload flag
+
+                    if (data.success) {
+                        displayResults(data);
+                    } else {
+                        showError(data.error || 'An error occurred during processing');
+                    }
+                })
+                .catch(error => {
+                    loadingSection.style.display = 'none';
+                    isUploading = false; // Reset upload flag
+                    showError('Network error: ' + error.message);
+                });
         }
 
         function displayResults(data) {
@@ -514,15 +523,15 @@
             const confidenceText = document.getElementById('confidenceText');
 
             predictionBadge.textContent = data.prediction;
-            predictionBadge.className = 'prediction-badge ' + 
+            predictionBadge.className = 'prediction-badge ' +
                 (data.prediction === 'REAL' ? 'prediction-real' : 'prediction-fake');
 
             // Update confidence bar
             const confidencePercent = parseFloat(data.confidence.replace('%', ''));
             confidenceFill.style.width = confidencePercent + '%';
-            confidenceFill.className = 'confidence-fill ' + 
+            confidenceFill.className = 'confidence-fill ' +
                 (data.prediction === 'REAL' ? 'confidence-real' : 'confidence-fake');
-            
+
             confidenceText.textContent = data.confidence;
 
             // Update statistics
@@ -540,7 +549,7 @@
 
             // Show results
             resultsSection.style.display = 'block';
-            
+
             // Add reset button functionality (prevent duplicates)
             setTimeout(() => {
                 // Remove any existing reset button first
@@ -548,13 +557,13 @@
                 if (existingResetBtn) {
                     existingResetBtn.remove();
                 }
-                
+
                 // Create new reset button
                 const resetBtn = document.createElement('button');
                 resetBtn.className = 'btn btn-outline-primary mt-3';
                 resetBtn.innerHTML = '<i class="fas fa-redo"></i> Analyze Another Image';
                 resetBtn.onclick = resetInterface;
-                
+
                 document.querySelector('.prediction-card').appendChild(resetBtn);
             }, 1000);
         }
@@ -563,21 +572,21 @@
             const errorDiv = document.createElement('div');
             errorDiv.className = 'error-message';
             errorDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ' + message;
-            
+
             // Remove existing errors
             const existingError = document.querySelector('.error-message');
             if (existingError) {
                 existingError.remove();
             }
-            
+
             // Add error message
             document.querySelector('.upload-section').appendChild(errorDiv);
-            
+
             // Show upload section
             document.querySelector('.upload-section').style.display = 'block';
             loadingSection.style.display = 'none';
             resultsSection.style.display = 'none';
-            
+
             // Remove error after 5 seconds
             setTimeout(() => {
                 if (errorDiv.parentNode) {
@@ -589,17 +598,17 @@
         function resetInterface() {
             // Reset upload state
             isUploading = false;
-            
+
             document.querySelector('.upload-section').style.display = 'block';
             resultsSection.style.display = 'none';
             loadingSection.style.display = 'none';
-            
+
             // Remove reset button
             const resetBtn = document.querySelector('.btn-outline-primary');
             if (resetBtn) {
                 resetBtn.remove();
             }
-            
+
             // Clear file input
             fileInput.value = '';
         }
@@ -617,4 +626,5 @@
             });
     </script>
 </body>
+
 </html>
